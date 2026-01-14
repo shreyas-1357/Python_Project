@@ -79,13 +79,5 @@ def delete_task(task_id):
     tasks = [t for t in tasks if t['id'] != task_id]
     return jsonify({"message": "Task deleted successfully"}), 200
 
-@app.errorhandler(400)
-def bad_request(error):
-    return jsonify({"error": "Bad request"}), 400
-
-@app.errorhandler(415)
-def unsupported_media_type(error):
-    return jsonify({"error": "Content-Type must be application/json"}), 415
-
 if __name__ == '__main__':
     app.run(host='0.0.0.0', port=5000, debug=True)
