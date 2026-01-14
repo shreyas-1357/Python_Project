@@ -1,0 +1,57 @@
+from flask import Flask, jsonify, request
+from datetime import datetime
+import socket
+
+app = Flask(__name__)
+
+# Simple in-memory data store
+tasks = []
+
+@app.route('/')
+def home():
+    return jsonify({
+        "message": "Welcome to Flask DevOps API",
+        "version": "1.0.0",
+        "timestamp": datetime.now().isoformat(),
+        "hostname": socket.gethostname()
+    })
+
+@app.route('/health')
+def health():
+    return jsonify({
+        "status": "healthy",
+        "timestamp": datetime.now().isoformat()
+    }), 200
+
+@app.route('/api/tasks', methods=['GET'])
+def get_tasks():
+    return jsonify({
+        "tasks": tasks,
+        "count": len(tasks)
+    })
+
+@app.route('/api/tasks', methods=['POST'])
+def create_task():
+    data = request.get_json()
+    if not data or 'title' not in data:
+        return jsonify({"error": "Title is required"}), 400
+    
+    task = {
+        "id": len(tasks) + 1,
+        "title": data['title'],
+        "description": data.get('description', ''),
+        "completed": False,
+        "created_at": datetime.now().isoformat()
+    }
+    tasks.append(task)
+    return jsonify(task), 201
+
+@app.route('/api/tasks/<int:task_id>', methods=['GET'])
+def get_task(task_id):
+    task = next((t for t in tasks if t['id'] == task_id), None)
+    if task is None:
+        return jsonify({"error": "Task not found"}), 404
+    return jsonify(task)
+
+if __name__ == '__main__':
+    app.run(host='0.0.0.0', port=5000, debug=True)
